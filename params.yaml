@@ -1,0 +1,62 @@
+paths:
+  train_data: "data/raw/train.csv"
+  later_data: "data/raw/later.csv"
+  holdout_data: "data/raw/holdout_features.csv"
+  model_output: "models/model.joblib"
+  predictions_output: "predictions/holdout_predictions.csv"
+  findings_output: "reports/findings.yaml"
+  mlflow_tracking_uri: "sqlite:///mlflow.db"
+
+data_cleaning:
+  unit_mixup:
+    circle_value: "Rural"
+    column: "plan_gb_limit"
+    factor: 1024.0
+  sentinel_value:
+    column: "screen_hours"
+    sentinel: -999.0
+    impute_strategy: "median"
+  spelling_variants:
+    column: "phone_tier"
+    mappings:
+      "bas.": "basic"
+      "fla.": "flagship"
+      "mid.": "mid"
+  drop_columns:
+    - "record_id"
+    - "date"
+    - "gb_from_monthly_bill"
+
+features:
+  numeric:
+    - "age"
+    - "screen_hours"
+    - "apps_installed"
+    - "plan_gb_limit"
+    - "video_minutes"
+    - "wifi_hours"
+  categorical:
+    - "phone_tier"
+    - "circle"
+  target: "gb_per_day"
+
+models:
+  registered_model_name: "mp021-mobile-data-regressor"
+  experiment_name: "MP021_Mobile_Data_Lucknow"
+  candidates:
+    gradient_boosting:
+      n_estimators: 100
+      learning_rate: 0.1
+      max_depth: 4
+      random_state: 42
+    random_forest:
+      n_estimators: 100
+      max_depth: 6
+      random_state: 42
+    ridge:
+      alpha: 1.0
+
+monitoring:
+  psi_bins: 10
+  retrain_split: 0.70
+  promotion_threshold: 0.10

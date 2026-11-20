@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Environment / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# MLflow local runs (database mlflow.db MUST be committed per handbook)
+mlruns/
+mlartifacts/
+
+# DVC (large data files are ignored by data/raw/.gitignore, but let's keep cache ignored)
+.dvc/cache/
+.dvc/tmp/
