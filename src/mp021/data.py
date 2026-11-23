@@ -10,6 +10,13 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 
+from src.mp021.features import (
+    get_feature_names,
+    impute_sentinel_screen_hours,
+    convert_rural_plan_limits,
+    validate_input_schema
+)
+
 
 def load_params(params_path="params.yaml"):
     with open(params_path, "r") as f:
@@ -31,15 +38,14 @@ def clean_dataframe(df, params=None, screen_hours_median=None):
 
     # 1. Unit mixup fix (Rural plan_gb_limit in MB -> convert to GB)
     if "plan_gb_limit" in d.columns and "circle" in d.columns:
-        rural_mask = (d["circle"] == "Rural") & (d["plan_gb_limit"] > 50)
-        d.loc[rural_mask, "plan_gb_limit"] = d.loc[rural_mask, "plan_gb_limit"] / 1024.0
+        factor = float(params.get("data_cleaning", {}).get("unit_mixup", {}).get("factor", 1024.0))
+        d["plan_gb_limit"] = convert_rural_plan_limits(d["plan_gb_limit"], d["circle"], factor=factor)
 
     # 2. Sentinel value imputation for screen_hours (-999.0)
     if "screen_hours" in d.columns:
-        valid_screen = d.loc[d["screen_hours"] >= 0, "screen_hours"]
-        if screen_hours_median is None:
-            screen_hours_median = float(valid_screen.median()) if len(valid_screen) > 0 else 5.0
-        d.loc[d["screen_hours"] < 0, "screen_hours"] = screen_hours_median
+        d["screen_hours"], screen_hours_median = impute_sentinel_screen_hours(
+            d["screen_hours"], fill_value=screen_hours_median
+        )
 
     # 3. Spelling variants in phone_tier
     if "phone_tier" in d.columns:
@@ -67,8 +73,7 @@ def get_preprocessor(params=None):
     if params is None:
         params = load_params()
 
-    num_cols = params["features"]["numeric"]
-    cat_cols = params["features"]["categorical"]
+    num_cols, cat_cols, _ = get_feature_names(params)
 
     preprocessor = ColumnTransformer(
         transformers=[
