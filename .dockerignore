@@ -1,0 +1,16 @@
+.git
+.dvc
+.dvcignore
+data/
+tests/
+reports/
+predictions/
+k8s/
+.github/
+mlruns/
+mlartifacts/
+__pycache__
+*.pyc
+.pytest_cache
+.DS_Store
+*.md
