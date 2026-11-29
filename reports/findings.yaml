@@ -41,22 +41,22 @@ tracking:
   experiment_name: "MP021_Mobile_Data_Lucknow"
   best_run_id: "24c83de017524a00968b0c4163ca67f1"        # the MLflow run id of your v1 model
   registered_model_name: "mp021-mobile-data-regressor"
-  champion_version: 1
+  champion_version: 2
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
-    age: null
-    screen_hours: null
-    apps_installed: null
-    plan_gb_limit: null
-    video_minutes: null
-    wifi_hours: null
-  most_drifted_feature: null
+    age: 0.0543
+    screen_hours: 0.0775
+    apps_installed: 4.3981
+    plan_gb_limit: 0.0419
+    video_minutes: 0.017
+    wifi_hours: 0.0844
+  most_drifted_feature: "apps_installed"
   mae_by_group:            # v1 on later.csv, per value of circle
-    'Urban': null
-    'Semi-urban': null
-    'Rural': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+    'Urban': 0.4669
+    'Semi-urban': 0.4328
+    'Rural': 2.203
+  worst_served_group: "Rural"
+  mae_v1_on_check: 0.8981    # v1 on the last 30% of later.csv (by date)
+  mae_v2_on_check: 0.4296    # v2 on the same rows
+  decision: "promote"           # promote or keep
